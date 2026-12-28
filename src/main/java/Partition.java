@@ -20,6 +20,17 @@ public class Partition{
         return messages.get((int) offset);
     }
 
+    public ArrayList<String> readBatch(long offset, int maxCount){
+        ArrayList<String> result = new ArrayList<String>();
+        if (offset < 0 || offset >= getLogEndOffset() || maxCount < 0){
+            return result;
+        }
+        for(long index = offset; index < getLogEndOffset() && result.size() < maxCount; index++){
+            result.add(read(index));
+        }
+        return result;
+    }
+
     public static void main(String[] args) {
         Partition partition = new Partition();
         System.out.println(partition.getLogEndOffset());
@@ -36,6 +47,15 @@ public class Partition{
         System.out.println(partition.read(4));
         System.out.println(partition.read(-1));
         System.out.println(partition.read(4294967296L));
+        System.out.println(partition.getLogEndOffset());
+        System.out.println(partition.readBatch(0, 2));
+        System.out.println(partition.readBatch(1, 2));
+        System.out.println(partition.readBatch(2, 5));
+        System.out.println(partition.readBatch(0, 4));
+        System.out.println(partition.readBatch(4, 3));
+        System.out.println(partition.readBatch(-1, 3));
+        System.out.println(partition.readBatch(0, 0));
+        System.out.println(partition.readBatch(0, -1));
         System.out.println(partition.getLogEndOffset());
     }
 }
