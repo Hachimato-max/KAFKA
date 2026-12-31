@@ -21,7 +21,7 @@ public class Partition{
     }
 
     public ArrayList<String> readBatch(long offset, int maxCount){
-        ArrayList<String> result = new ArrayList<String>();
+        ArrayList<String> result = new ArrayList<>();
         if (offset < 0 || offset >= getLogEndOffset() || maxCount < 0){
             return result;
         }
