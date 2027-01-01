@@ -1,12 +1,19 @@
+import java.io.IOException;
 import java.util.ArrayList;
+import java.io.IOException;
 
 public class Consumer {
     private Partition partition;
     private long currentOffset;
+    private OffsetStore offsetStore;
 
-    public Consumer(Partition partition){
+    public Consumer(Partition partition, OffsetStore offsetStore) throws IOException {
         this.partition = partition;
-        this.currentOffset = 0;
+        this.offsetStore = offsetStore;
+        if(currentOffset < 0 || currentOffset > partition.getLogEndOffset()){
+            throw new IOException("Invalid saved offset");
+        }
+        this.currentOffset = offsetStore.load();
     }
 
     public long getCurrentOffset(){
@@ -26,8 +33,14 @@ public class Consumer {
         currentOffset = offset;
     }
 
-    public static void main(String[] args){
+    public void commit() throws IOException{
+        offsetStore.save(currentOffset);
+    }
+
+    public static void main(String[] args) throws IOException{
+
         Partition partition = new Partition();
+        OffsetStore offsetStore = new OffsetStore("consumer.offset");
         partition.append("A");
         partition.append("B");
         partition.append("C");
@@ -36,25 +49,11 @@ public class Consumer {
         partition.append("F");
         partition.append("G");
         partition.append("H");
-        Consumer consumerA = new Consumer(partition);
-        Consumer consumerB = new Consumer(partition);
-        System.out.println(consumerA.poll(3));
-        System.out.println(consumerA.getCurrentOffset());
-        System.out.println(consumerA.poll(3));
-        System.out.println(consumerA.getCurrentOffset());
-        System.out.println(consumerB.poll(2));
-        System.out.println(consumerB.getCurrentOffset());
-        System.out.println(consumerA.poll(3));
-        System.out.println(consumerA.getCurrentOffset());
-        System.out.println(consumerA.poll(3));
-        System.out.println(consumerA.getCurrentOffset());
-        consumerB.seek(5);
-        System.out.println(consumerB.getCurrentOffset());
-        System.out.println(consumerB.poll(2));
-        System.out.println(consumerB.getCurrentOffset());
-        consumerA.seek(0);
-        System.out.println(consumerA.getCurrentOffset());
-        System.out.println(consumerA.poll(2));
-        System.out.println(consumerA.getCurrentOffset());
+        Consumer consumer = new Consumer(partition, offsetStore);
+        System.out.println(consumer.getCurrentOffset());
+        System.out.println(consumer.poll(3));
+        System.out.println(consumer.getCurrentOffset());
+        consumer.commit();
+
     }
 }
