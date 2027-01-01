@@ -1,8 +1,8 @@
 import java.util.ArrayList;
 
 public class Consumer {
-    private Partition partition = new Partition();
-    private long currentOffset = 0;
+    private Partition partition;
+    private long currentOffset;
 
     public Consumer(Partition partition){
         this.partition = partition;
