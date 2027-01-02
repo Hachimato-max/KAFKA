@@ -10,10 +10,11 @@ public class Consumer {
     public Consumer(Partition partition, OffsetStore offsetStore) throws IOException {
         this.partition = partition;
         this.offsetStore = offsetStore;
-        if(currentOffset < 0 || currentOffset > partition.getLogEndOffset()){
+        long savedOffset = offsetStore.load();
+        if(savedOffset < 0 || savedOffset > partition.getLogEndOffset()){
             throw new IOException("Invalid saved offset");
         }
-        this.currentOffset = offsetStore.load();
+        this.currentOffset = savedOffset;
     }
 
     public long getCurrentOffset(){
